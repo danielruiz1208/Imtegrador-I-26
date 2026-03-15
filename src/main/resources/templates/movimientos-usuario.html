@@ -1,0 +1,249 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Movimientos del Usuario - Sistema Bancario</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+      }
+      .navbar {
+        background-color: #333;
+        overflow: hidden;
+      }
+      .navbar a {
+        float: left;
+        display: block;
+        color: #f2f2f2;
+        text-align: center;
+        padding: 14px 20px;
+        text-decoration: none;
+      }
+      .navbar a:hover {
+        background-color: #ddd;
+        color: black;
+      }
+      .navbar a.active {
+        background-color: #4caf50;
+        color: white;
+      }
+      .navbar .right {
+        float: right;
+      }
+      .container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .usuario-header {
+        background-color: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .usuario-header h2 {
+        margin: 0 0 10px 0;
+        color: #333;
+      }
+      .saldo {
+        font-size: 28px;
+        font-weight: bold;
+        color: #4caf50;
+      }
+      .operaciones {
+        background-color: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .operaciones h3 {
+        margin-top: 0;
+        color: #333;
+      }
+      .operacion-form {
+        display: inline-block;
+        margin-right: 20px;
+      }
+      .operacion-form input[type="number"] {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        width: 150px;
+      }
+      .btn {
+        padding: 10px 20px;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn-deposito {
+        background-color: #4caf50;
+      }
+      .btn-deposito:hover {
+        background-color: #45a049;
+      }
+      .btn-retiro {
+        background-color: #f44336;
+      }
+      .btn-retiro:hover {
+        background-color: #da190b;
+      }
+      .btn-volver {
+        background-color: #808080;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-volver:hover {
+        background-color: #666666;
+      }
+      .error {
+        color: red;
+        margin: 10px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+      th {
+        background-color: #4caf50;
+        color: white;
+      }
+      tr:hover {
+        background-color: #f5f5f5;
+      }
+      .tipo-deposito {
+        color: #4caf50;
+        font-weight: bold;
+      }
+      .tipo-retiro {
+        color: #f44336;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <a href="/usuarios">Usuarios</a>
+      <a class="active" href="/movimientos">Movimientos Bancarios</a>
+      <a href="/logout" class="right">Cerrar Sesión</a>
+    </div>
+
+    <div class="container">
+      <div class="usuario-header">
+        <h2
+          th:text="${usuario.nombre + ' ' + usuario.apellidoPaterno + ' ' + usuario.apellidoMaterno}"
+        ></h2>
+        <p>
+          <strong>Correo:</strong> <span th:text="${usuario.correo}"></span>
+        </p>
+        <p>
+          <strong>Saldo Actual:</strong>
+          <span
+            class="saldo"
+            th:text="'$' + ${#numbers.formatDecimal(usuario.saldo, 1, 2)}"
+          ></span>
+        </p>
+      </div>
+
+      <div class="operaciones">
+        <h3>Realizar Operación</h3>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <form
+          th:action="@{/movimientos/deposito}"
+          method="post"
+          class="operacion-form"
+        >
+          <input type="hidden" name="usuarioId" th:value="${usuario.id}" />
+          <input
+            type="number"
+            name="monto"
+            step="0.01"
+            min="0.01"
+            placeholder="Monto"
+            required
+          />
+          <button type="submit" class="btn btn-deposito">Depositar</button>
+        </form>
+
+        <form
+          th:action="@{/movimientos/retiro}"
+          method="post"
+          class="operacion-form"
+        >
+          <input type="hidden" name="usuarioId" th:value="${usuario.id}" />
+          <input
+            type="number"
+            name="monto"
+            step="0.01"
+            min="0.01"
+            placeholder="Monto"
+            required
+          />
+          <button type="submit" class="btn btn-retiro">Retirar</button>
+        </form>
+
+        <a href="/movimientos" class="btn btn-volver">Volver</a>
+      </div>
+
+      <h3>Historial de Movimientos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Monto</th>
+            <th>Saldo Anterior</th>
+            <th>Saldo Nuevo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="movimiento : ${movimientos}">
+            <td
+              th:text="${#temporals.format(movimiento.fechaMovimiento, 'dd/MM/yyyy HH:mm:ss')}"
+            ></td>
+            <td>
+              <span
+                th:if="${movimiento.tipo == 'DEPOSITO'}"
+                class="tipo-deposito"
+                >DEPÓSITO</span
+              >
+              <span th:if="${movimiento.tipo == 'RETIRO'}" class="tipo-retiro"
+                >RETIRO</span
+              >
+            </td>
+            <td
+              th:text="'$' + ${#numbers.formatDecimal(movimiento.monto, 1, 2)}"
+            ></td>
+            <td
+              th:text="'$' + ${#numbers.formatDecimal(movimiento.saldoAnterior, 1, 2)}"
+            ></td>
+            <td
+              th:text="'$' + ${#numbers.formatDecimal(movimiento.saldoNuevo, 1, 2)}"
+            ></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(movimientos)}">
+            <td colspan="5" style="text-align: center">
+              No hay movimientos registrados
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title th:text="${usuario.id != null ? 'Editar Usuario' : 'Nuevo Usuario'}">
+      Formulario Usuario
+    </title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f4;
+      }
+      .navbar {
+        background-color: #333;
+        overflow: hidden;
+      }
+      .navbar a {
+        float: left;
+        display: block;
+        color: #f2f2f2;
+        text-align: center;
+        padding: 14px 20px;
+        text-decoration: none;
+      }
+      .navbar a:hover {
+        background-color: #ddd;
+        color: black;
+      }
+      .navbar a.active {
+        background-color: #4caf50;
+        color: white;
+      }
+      .navbar .right {
+        float: right;
+      }
+      .container {
+        padding: 20px;
+        max-width: 600px;
+        margin: 20px auto;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #333;
+        text-align: center;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        color: #555;
+        font-weight: bold;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="date"],
+      input[type="tel"],
+      input[type="number"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      .error {
+        color: red;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      button {
+        padding: 12px 30px;
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background-color: #45a049;
+      }
+      .btn-cancel {
+        background-color: #808080;
+      }
+      .btn-cancel:hover {
+        background-color: #666666;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <a class="active" href="/usuarios">Usuarios</a>
+      <a href="/movimientos">Movimientos Bancarios</a>
+      <a href="/logout" class="right">Cerrar Sesión</a>
+    </div>
+
+    <div class="container">
+      <h1
+        th:text="${usuario.id != null ? 'Editar Usuario' : 'Nuevo Usuario'}"
+      ></h1>
+
+      <div th:if="${error}" class="error" th:text="${error}"></div>
+
+      <form th:action="@{/usuarios/guardar}" method="post">
+        <input type="hidden" name="id" th:value="${usuario.id}" />
+
+        <div class="form-group">
+          <label for="nombre">Nombre:</label>
+          <input
+            type="text"
+            id="nombre"
+            name="nombre"
+            th:value="${usuario.nombre}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="apellidoPaterno">Apellido Paterno:</label>
+          <input
+            type="text"
+            id="apellidoPaterno"
+            name="apellidoPaterno"
+            th:value="${usuario.apellidoPaterno}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="apellidoMaterno">Apellido Materno:</label>
+          <input
+            type="text"
+            id="apellidoMaterno"
+            name="apellidoMaterno"
+            th:value="${usuario.apellidoMaterno}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono:</label>
+          <input
+            type="tel"
+            id="telefono"
+            name="telefono"
+            th:value="${usuario.telefono}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="correo">Correo Electrónico:</label>
+          <input
+            type="email"
+            id="correo"
+            name="correo"
+            th:value="${usuario.correo}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="usuario">Usuario:</label>
+          <input
+            type="text"
+            id="usuario"
+            name="usuario"
+            th:value="${usuario.usuario}"
+            required
+            maxlength="50"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="tipoUsuario">Tipo de Usuario:</label>
+          <select
+            id="tipoUsuario"
+            name="tipoUsuario"
+            required
+            style="
+              width: 100%;
+              padding: 10px;
+              border: 1px solid #ddd;
+              border-radius: 4px;
+              box-sizing: border-box;
+            "
+          >
+            <option
+              value="usuario"
+              th:selected="${usuario.tipoUsuario == null or usuario.tipoUsuario.name() == 'usuario'}"
+            >
+              Usuario
+            </option>
+            <option
+              value="administrador"
+              th:selected="${usuario.tipoUsuario != null and usuario.tipoUsuario.name() == 'administrador'}"
+            >
+              Administrador
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+          <input
+            type="date"
+            id="fechaNacimiento"
+            name="fechaNacimiento"
+            th:value="${usuario.fechaNacimiento}"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="contrasena">Contraseña:</label>
+          <input
+            type="password"
+            id="contrasena"
+            name="contrasena"
+            th:value="${usuario.contrasena}"
+            required
+          />
+        </div>
+
+        <div class="form-group" th:if="${usuario.id == null}">
+          <label for="saldo">Saldo Inicial (opcional):</label>
+          <input
+            type="number"
+            id="saldo"
+            name="saldo"
+            th:value="${usuario.saldo}"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+          />
+          <small style="color: #666"
+            >Si no especificas un valor, el saldo inicial será $0.00</small
+          >
+        </div>
+
+        <div class="btn-group">
+          <button type="submit">Guardar</button>
+          <a href="/usuarios"
+            ><button type="button" class="btn-cancel">Cancelar</button></a
+          >
+        </div>
+      </form>
+    </div>
+  </body>
+</html>
